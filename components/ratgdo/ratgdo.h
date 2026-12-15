@@ -446,6 +446,7 @@ protected:
     // Bool members packed into bitfield
     struct {
         uint8_t obstruction_sensor_detected : 1;
+        uint8_t obstruction_from_pin : 1; // pulses seen or line asleep; ignore status obstruction
         uint8_t obst_sleep_low : 1;
 #ifdef RATGDO_USE_VEHICLE_SENSORS
         uint8_t presence_detect_window_active : 1;

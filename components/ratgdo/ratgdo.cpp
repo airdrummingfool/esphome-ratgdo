@@ -403,7 +403,7 @@ void RATGDOComponent::received(const LockState lock_state)
 
 void RATGDOComponent::received(const ObstructionState obstruction_state)
 {
-    if (!this->flags_.obstruction_sensor_detected) {
+    if (!this->flags_.obstruction_from_pin) {
         ESP_LOGD(TAG, "Obstruction: state=%s",
             LOG_STR_ARG(ObstructionState_to_string(obstruction_state)));
 
@@ -655,11 +655,18 @@ void RATGDOComponent::obstruction_loop()
         if (this->isr_store_.obstruction_low_count > PULSES_LOWER_LIMIT) {
             this->obstruction_state = ObstructionState::CLEAR;
             this->flags_.obstruction_sensor_detected = true;
+            this->flags_.obstruction_from_pin = true;
         } else if (this->isr_store_.obstruction_low_count == 0) {
             // if there have been no pulses the line is steady high or low
             if (this->input_obst_pin_->digital_read() != this->flags_.obst_sleep_low) {
                 // asleep
                 last_asleep = current_millis;
+                // Sensors that the opener powers down while the door is closed
+                // send no pulses after a reboot, so an asleep line is enough to
+                // stop using the status packet's obstruction flag. This does not
+                // set obstruction_sensor_detected: an unwired input can read as
+                // asleep, and that flag also chooses CLOSE over TOGGLE.
+                this->flags_.obstruction_from_pin = true;
             } else {
                 // if the line is high and was last asleep more than 700ms ago, then
                 // there is an obstruction present
