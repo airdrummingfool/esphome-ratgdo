@@ -636,7 +636,7 @@ void DoorControl<Host>::door_move_to_position(float position)
 template <typename Host>
 void DoorControl<Host>::received(const ObstructionState obstruction_state)
 {
-    if (!this->host_()->flags_.obstruction_sensor_detected) {
+    if (!this->host_()->flags_.obstruction_from_pin) {
         ESP_LOGD(TAG, "Obstruction: state=%s", LOG_STR_ARG(ObstructionState_to_string(obstruction_state)));
         // Not fast to update, but better than nothing when the obstruction sensor is not wired up
         this->host_()->obstruction_state = obstruction_state;
@@ -648,6 +648,7 @@ void DoorControl<Host>::pin_obstruction(const bool obstructed)
 {
     if (!obstructed) {
         this->host_()->flags_.obstruction_sensor_detected = true;
+        this->host_()->flags_.obstruction_from_pin = true;
     }
     this->host_()->obstruction_state = protocol_t<Host>::pin_obstruction_state(*this->host_(), obstructed);
 }

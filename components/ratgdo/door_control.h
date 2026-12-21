@@ -65,15 +65,16 @@ public:
     // The move is over: no more estimates, and no STOP for a position move
     void cancel_position_sync_callbacks();
 
-    // An obstruction state the opener reported: shown only until the beam pin is detected
+    // An obstruction state the opener reported: shown only until the beam pin reads clear or, where
+    // ASLEEP_LINE_HIDES_REPORT, asleep
     void received(const ObstructionState obstruction_state);
     // A beam pin reading; a clear one (pulses) shows the sensor is wired
     void pin_obstruction(bool obstructed);
     // One obstruction check from obstruction_loop() at now: pulses counted over elapsed_ms, awake when
-    // the sensor has not read asleep for the last ASLEEP_SETTLE_MS, and line_high reads the line when
-    // no pulse came. Returns whether the sensor read asleep
+    // the sensor has not read asleep for the last ASLEEP_SETTLE_MS, has_pin false with input_obst_pin:
+    // none, and line_high reads the line when no pulse came. Returns whether the sensor read asleep
     template <typename ReadLine>
-    bool obstruction_check(uint32_t pulses, uint32_t elapsed_ms, bool awake, uint32_t now, ReadLine&& line_high)
+    bool obstruction_check(uint32_t pulses, uint32_t elapsed_ms, bool awake, uint32_t now, bool has_pin, ReadLine&& line_high)
     {
         protocol_t<Host>::obstruction_checked(*this->host_(), now);
         bool asleep = false;
@@ -86,6 +87,14 @@ public:
             // sensor has been awake ASLEEP_SETTLE_MS)
             if (!line_high()) {
                 asleep = true;
+                // Not without a pin, which reads as asleep but leaves the report the only source.
+                // obstruction_sensor_detected still needs pulses: an unwired input can also read
+                // as asleep, and that flag picks CLOSE over TOGGLE
+                if constexpr (protocol_t<Host>::ASLEEP_LINE_HIDES_REPORT) {
+                    if (has_pin) {
+                        this->host_()->flags_.obstruction_from_pin = true;
+                    }
+                }
             } else if (awake) {
                 this->pin_obstruction(true);
             }

@@ -1087,3 +1087,39 @@ def test_encoder_two_lone_steps_from_an_end_are_manual_operation(
     d.steps(1, away)
     assert d.manually_operated, d.trace(m)
     assert d.states(m) == [leaving], d.trace(m)
+
+
+def test_status_obstruction_is_shown_until_the_pin_reads(sp2: Door) -> None:
+    """With no reading from the beam pin yet, the STATUS packet's obstruction flag is shown."""
+    m = sp2.mark()
+    sp2.sp2_status("CLOSED", obstructed=True)
+    assert sp2.obstructions(m) == ["OBSTRUCTED"], sp2.trace(m)
+
+
+def test_status_obstruction_is_ignored_once_the_line_reads_asleep(sp2: Door) -> None:
+    """Openers that power the sensors down while closed leave the line low after a reboot, with
+    no pulses until the next move; some report obstructed in every STATUS packet. Once the line
+    reads asleep, the STATUS flag is not shown."""
+    sp2.obstruction_checks(50, pulses=0)
+    m = sp2.mark()
+    sp2.sp2_status("CLOSED", obstructed=True)
+    assert sp2.obstructions(m) == [], sp2.trace(m)
+
+
+def test_status_obstruction_is_shown_without_an_obstruction_pin(sp2: Door) -> None:
+    """With input_obst_pin: none the line reads as asleep on every check, and the STATUS packet's
+    flag is the only obstruction source, so it is still shown."""
+    sp2.obstruction_checks(50, pulses=0, has_pin=False)
+    m = sp2.mark()
+    sp2.sp2_status("CLOSED", obstructed=True)
+    sp2.obstruction_checks(50, pulses=0, has_pin=False)
+    sp2.sp2_status("CLOSED", obstructed=False)
+    assert sp2.obstructions(m) == ["OBSTRUCTED", "CLEAR"], sp2.trace(m)
+
+
+def test_asleep_line_does_not_detect_the_sensor_for_close(sp2: Door) -> None:
+    """An unwired input can read as asleep, so an asleep line alone keeps Close a toggle."""
+    sp2.obstruction_checks(50, pulses=0)
+    sp2.received("OPEN")
+    sp2.close()
+    assert sp2.actions() == ["TOGGLE"]

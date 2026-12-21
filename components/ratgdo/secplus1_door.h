@@ -102,6 +102,8 @@ public:
     static constexpr bool REPORTS_PRESS_SENT = false;
     // The STOP went out before DoorControl queues what waits
     static constexpr bool STOP_WAIT_FROM_SEND = false;
+    // The opener's answer is shown next to the pin (secplus1_obstruction_impl.h)
+    static constexpr bool ASLEEP_LINE_HIDES_REPORT = false;
     // A moving door reports its state every 200 to 400 ms, which leaves ample margin
     static constexpr uint32_t STOP_ANSWER_WAIT_MS = 2000;
     // No press is matched to the report that answers it

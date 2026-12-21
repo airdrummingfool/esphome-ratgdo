@@ -64,6 +64,8 @@ public:
     static constexpr bool ENCODER_IS_ONLY_DOOR_SOURCE = ENCODER_FITTED;
     // ... and its stopped watchdog reports a stop mid-travel. Limit switches report only the ends
     static constexpr bool REPORTS_STOPS = ENCODER_FITTED;
+    // There is no obstruction report to hide
+    static constexpr bool ASLEEP_LINE_HIDES_REPORT = false;
     // No press is matched to the report that answers it
     template <typename Door>
     static constexpr bool press_unanswered(Door&) { return false; }

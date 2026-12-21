@@ -117,6 +117,10 @@ concept DoorProtocolContract = requires(T protocol, Door& door, const DoorAction
     // the wait behind a STOP takes the door as stopped
     requires std::same_as<decltype(T::REPORTS_STOPS), const bool>;
     typename std::bool_constant<T::REPORTS_STOPS>;
+    // A beam line that reads asleep shows the sensor is there, so the opener's obstruction report
+    // is no longer shown (DoorControl::received()); otherwise only a clear pin reading hides it
+    requires std::same_as<decltype(T::ASLEEP_LINE_HIDES_REPORT), const bool>;
+    typename std::bool_constant<T::ASLEEP_LINE_HIDES_REPORT>;
 
     // How the hooks depend on each other:
     // The wait behind a STOP is armed as the STOP goes out, by the protocol as it reports the press

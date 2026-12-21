@@ -909,6 +909,15 @@ def test_opener_obstruction_still_counts_once_the_pin_is_detected(sp1: Door) -> 
     assert sp1.obstructions(m) == ["OBSTRUCTED", "CLEAR"], sp1.trace(m)
 
 
+def test_opener_obstruction_is_shown_while_the_line_reads_asleep(sp1: Door) -> None:
+    """Security+ 1.0 shows the opener's answer next to the pin, so an asleep line does not hide
+    it before the pin is detected."""
+    sp1.obstruction_checks(50, pulses=0)
+    m = sp1.mark()
+    sp1.rx(0x39, 0x01)
+    assert sp1.obstructions(m) == ["OBSTRUCTED"], sp1.trace(m)
+
+
 def test_0x37_panel_obstruction_answer_is_a_fallback(sp1: Door) -> None:
     """Nothing shows a 0x37 panel polls 0x39 every cycle, so behind one the opener's answer is
     ignored once the beam pin is detected, as on main."""

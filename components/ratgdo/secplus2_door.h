@@ -64,6 +64,9 @@ public:
     static constexpr bool REPORTS_PRESS_SENT = true;
     // A busy line can hold the STOP
     static constexpr bool STOP_WAIT_FROM_SEND = true;
+    // Openers that power the sensors down leave no pulses until the next move, and some report
+    // obstructed in every STATUS packet
+    static constexpr bool ASLEEP_LINE_HIDES_REPORT = true;
     // How long a press counts as unanswered: a press and a STOP behind it take up to 2.2 s
     static constexpr uint32_t PRESS_ANSWER_WAIT_MS = 2500;
     // Past the STOP's answer window

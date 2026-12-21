@@ -311,7 +311,14 @@ def load(lib_path: Path, variant: str) -> ctypes.CDLL:
         "dc_pin_obstruction": ([h, ctypes.c_int], None),
         "dc_obstruction": ([h], ctypes.c_char_p),
         "dc_obstruction_check": (
-            [h, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int, ctypes.c_int],
+            [
+                h,
+                ctypes.c_uint32,
+                ctypes.c_uint32,
+                ctypes.c_int,
+                ctypes.c_int,
+                ctypes.c_int,
+            ],
             ctypes.c_int,
         ),
         "dc_uart_rx": ([h, ctypes.c_int], None),
@@ -697,14 +704,25 @@ class Door:
         return self._call(self.lib.dc_pin_obstruction, int(obstructed))
 
     def obstruction_checks(
-        self, ms: int, pulses: int, line_high: bool = False, awake: bool = True
+        self,
+        ms: int,
+        pulses: int,
+        line_high: bool = False,
+        awake: bool = True,
+        has_pin: bool = True,
     ) -> Door:
         """obstruction_loop()'s checks for ms, one every 50 ms, each counting `pulses`; with no
-        pulses the line reads `line_high` (low: the sensor is asleep)."""
+        pulses the line reads `line_high` (low: the sensor is asleep). has_pin False is
+        input_obst_pin: none, where the line reads low."""
         for _ in range(ms // 50):
             self.wait(50)
             self._call(
-                self.lib.dc_obstruction_check, pulses, 50, int(awake), int(line_high)
+                self.lib.dc_obstruction_check,
+                pulses,
+                50,
+                int(awake),
+                int(has_pin),
+                int(line_high),
             )
         return self
 
