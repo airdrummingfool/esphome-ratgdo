@@ -330,11 +330,13 @@ def test_a_packet_reaches_its_entity(
 
 
 def test_a_status_holds_door_light_lock_and_beam(opener: Opener) -> None:
+    """The board's beam pin reads low, a sensor asleep, so the beam bit's blocked is not shown: of
+    it only a clear counts then."""
     names = ("Light", "Lock", "Learn", "Obstruction")
     assert [opener.shown(name) for name in names] == [0, 0, 0, 0]
     opener.send(STATUS, OPENING, 0, LIGHT_ON | LOCKED | LEARNING)
     assert opener.firmware.door_state() == OPENING
-    assert [opener.shown(name) for name in names] == [1, 1, 1, 1]
+    assert [opener.shown(name) for name in names] == [1, 1, 1, 0]
 
 
 def test_a_beam_sensor_that_wakes_reads_blocked_only_after_700_ms(

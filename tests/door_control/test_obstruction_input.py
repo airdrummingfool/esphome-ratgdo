@@ -176,3 +176,16 @@ def test_a_gap_is_measured_when_micros_rolls_over(beam: Input) -> None:
     beam.pulses_at(2**32 - 5000, 2**32 - 2000).loop()
     beam.pulses_at(1000, 4000).loop()
     assert beam.gap_us == 3000
+
+
+def test_a_check_that_reads_asleep_is_remembered(beam: Input) -> None:
+    assert not beam.lib.oi_read_asleep(beam.p)
+    beam.loop(asleep=True)
+    beam.pulses(7).loop(ASLEEP_SETTLE_MS + 1)
+    assert beam.lib.oi_read_asleep(beam.p)
+
+
+def test_no_pin_never_reads_asleep(no_pin: Input) -> None:
+    """input_obst_pin: none reads low, as asleep, but no sensor is there."""
+    no_pin.setup().loop(asleep=True)
+    assert not no_pin.lib.oi_read_asleep(no_pin.p)

@@ -321,6 +321,7 @@ def load(lib_path: Path, variant: str) -> ctypes.CDLL:
             [h] + [ctypes.c_uint32] * 3 + [ctypes.c_int] * 2,
             ctypes.c_int,
         ),
+        "dc_obstruction_input_loop": ([h, ctypes.c_int, ctypes.c_int], None),
         "dc_uart_rx": ([h, ctypes.c_int], None),
         "dc_uart_unread": ([h], ctypes.c_int),
         "dc_read_command": ([h], ctypes.c_int),
@@ -430,6 +431,7 @@ def load(lib_path: Path, variant: str) -> ctypes.CDLL:
         "oi_new": ([], h),
         "oi_free": ([h], None),
         "oi_wire": ([h], None),
+        "oi_read_asleep": ([h], ctypes.c_int),
         "oi_setup": ([h], None),
         "oi_line": ([h, ctypes.c_int], None),
         "oi_line_at": ([h, ctypes.c_int, ctypes.c_uint32], None),
@@ -732,6 +734,16 @@ class Door:
     def pin(self, obstructed: bool) -> Door:
         """A beam pin reading, as ObstructionInput::loop() passes it on: a clear one detects the sensor."""
         return self._call(self.lib.dc_pin_obstruction, int(obstructed))
+
+    def obstruction_pin_checks(
+        self, ms: int, *, wired: bool = True, line_high: bool = False
+    ) -> Door:
+        """The hub's ObstructionInput for ms, a check every 51 ms with the line steady at
+        line_high (low: the sensor is asleep); wired False is input_obst_pin: none."""
+        for _ in range(ms // 51):
+            self.wait(51)
+            self._call(self.lib.dc_obstruction_input_loop, int(wired), int(line_high))
+        return self
 
     def obstruction_checks(
         self,

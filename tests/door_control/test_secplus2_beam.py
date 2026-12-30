@@ -170,3 +170,50 @@ def test_a_steady_line_soon_after_the_sensor_woke_is_no_beam_break(sp2: Door) ->
     assert sp2.obstructions() == [], sp2.trace()
     sp2.obstruction_checks(50, 0, line_high=True)
     assert sp2.obstructions() == ["OBSTRUCTED"], sp2.trace()
+
+
+def test_status_obstruction_shows_before_the_pin_reads(sp2: Door) -> None:
+    """Without a reading from the beam pin, the STATUS bit is the only obstruction source."""
+    m = sp2.mark()
+    sp2.sp2_status("CLOSED", obstructed=True)
+    assert sp2.obstructions(m) == ["OBSTRUCTED"], sp2.trace(m)
+
+
+def test_status_obstruction_is_ignored_once_the_pin_reads_asleep(sp2: Door) -> None:
+    """Openers that power the sensors down while closed leave the beam pin asleep, with no pulses
+    until the next move, after ratgdo restarts; some say obstructed in every STATUS packet. As
+    after an OBST_1 that said broken, of the bit only a clear counts once the pin read asleep."""
+    sp2.obstruction_pin_checks(102)
+    m = sp2.mark()
+    sp2.sp2_status("CLOSED", obstructed=True)
+    assert sp2.obstructions(m) == [], sp2.trace(m)
+
+
+def test_status_clear_still_shows_once_the_pin_reads_asleep(sp2: Door) -> None:
+    sp2.sp2_status("CLOSED", obstructed=True)
+    m = sp2.mark()
+    sp2.obstruction_pin_checks(102).sp2_status("CLOSED")
+    assert sp2.obstructions(m) == ["CLEAR"], sp2.trace(m)
+
+
+def test_status_obstruction_shows_without_an_obstruction_pin(sp2: Door) -> None:
+    """With input_obst_pin: none the line reads low, as asleep, but the opener's reports are the
+    only obstruction source."""
+    sp2.obstruction_pin_checks(102, wired=False)
+    m = sp2.mark()
+    sp2.sp2_status("CLOSED", obstructed=True).wait(1000).sp2_status("CLOSED")
+    assert sp2.obstructions(m) == ["OBSTRUCTED", "CLEAR"], sp2.trace(m)
+
+
+def test_beam_report_shows_once_the_pin_reads_asleep(sp2: Door) -> None:
+    sp2.obstruction_pin_checks(102).sp2_status("OPEN")
+    m = sp2.mark()
+    sp2.beam(BROKEN).wait(1000)
+    assert sp2.obstructions(m) == ["OBSTRUCTED"], sp2.trace(m)
+
+
+def test_asleep_pin_does_not_detect_the_sensor_for_close(sp2: Door) -> None:
+    """An unwired input can read asleep too, so Close stays a TOGGLE until the pin sees pulses."""
+    sp2.obstruction_pin_checks(102).received("OPEN")
+    sp2.close()
+    assert sp2.actions() == ["TOGGLE"]

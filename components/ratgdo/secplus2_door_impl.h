@@ -194,8 +194,10 @@ template<typename Host> void Secplus2Door<Host>::status_received_(const Command 
   ratgdo->received(light_for((cmd.byte2 & STATUS_LIGHT_ON) != 0));
   ratgdo->received(lock_for((cmd.byte2 & STATUS_LOCKED) != 0));
   const ObstructionState obstruction = obstruction_for((cmd.byte1 & STATUS_BEAM_CLEAR) == 0);
-  if (!this->door_flags_.beam_reported ||
-      (obstruction == ObstructionState::CLEAR && !this->door_flags_.beam_broken)) {  // see beam_received_()
+  // Of the bit only a clear counts once an OBST_1 said broken (see beam_received_()) or the beam pin read asleep:
+  // openers that power the sensors down leave no pulses after ratgdo restarts, and some say obstructed in every STATUS
+  const bool beam_known = this->door_flags_.beam_reported || ratgdo->obstruction_input_.read_asleep();
+  if (!beam_known || (obstruction == ObstructionState::CLEAR && !this->door_flags_.beam_broken)) {
     ratgdo->received(obstruction);
   }
   const LearnState learn_state = (cmd.byte2 & STATUS_LEARNING) != 0 ? LearnState::ACTIVE : LearnState::INACTIVE;
