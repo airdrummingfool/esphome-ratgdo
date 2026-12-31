@@ -975,6 +975,7 @@ BeamPin *oi_new() { return new BeamPin(); }
 void oi_free(BeamPin *p) { delete p; }
 // Without it the board has input_obst_pin: none
 void oi_wire(BeamPin *p) { p->input.set_pin(&p->pin); }
+int oi_read_asleep(BeamPin *p) { return p->input.read_asleep(); }
 void oi_setup(BeamPin *p) { p->input.setup(); }
 void oi_line(BeamPin *p, int high) { p->pin.change(high); }
 // The line changes at a time in us

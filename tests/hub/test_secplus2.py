@@ -37,7 +37,6 @@ from tests.door_control.door import (
     TTC_SET_LIMIT,
     TTC_STATE,
     TTC_UNDECODED,
-    known_bug,
     seconds_bytes,
 )
 
@@ -340,7 +339,6 @@ def test_a_status_holds_door_light_lock_and_learn(opener: Opener) -> None:
     assert [opener.shown(name) for name in names] == [1, 1, 1]
 
 
-@known_bug("The STATUS bit shows an obstruction while the beam sensor sleeps")
 def test_a_status_does_not_show_an_obstruction_while_the_beam_sensor_sleeps(
     opener: Opener,
 ) -> None:

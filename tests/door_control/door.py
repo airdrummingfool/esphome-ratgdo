@@ -433,6 +433,7 @@ def load(lib_path: Path, variant: str) -> ctypes.CDLL:
         "oi_new": ([], h),
         "oi_free": ([h], None),
         "oi_wire": ([h], None),
+        "oi_read_asleep": ([h], ctypes.c_int),
         "oi_setup": ([h], None),
         "oi_line": ([h, ctypes.c_int], None),
         "oi_line_at": ([h, ctypes.c_int, ctypes.c_uint32], None),

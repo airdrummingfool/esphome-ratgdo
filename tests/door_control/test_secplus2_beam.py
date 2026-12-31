@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from .door import BEAM_STATUS_LAG_MS, Door, known_bug
+from .door import BEAM_STATUS_LAG_MS, Door
 
 BROKEN = 0x08
 STILL_BROKEN = 0x01
@@ -179,7 +179,6 @@ def test_status_obstruction_shows_before_the_pin_reads(sp2: Door) -> None:
     assert sp2.obstructions(m) == ["OBSTRUCTED"], sp2.trace(m)
 
 
-@known_bug("The STATUS bit shows an obstruction while the beam sensor sleeps")
 def test_status_obstruction_is_ignored_once_the_pin_reads_asleep(sp2: Door) -> None:
     """Some openers power the sensors down while the door is closed, and some say obstructed in
     every STATUS. If ratgdo restarts then, no pulses correct that until the door moves."""

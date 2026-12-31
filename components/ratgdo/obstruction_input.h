@@ -22,6 +22,9 @@ class ObstructionInput {
  public:
   void set_pin(InternalGPIOPin *pin) { this->pin_ = pin; }
   InternalGPIOPin *pin() const { return this->pin_; }
+  // Whether the line has read asleep since boot: the sensor slept, or an unwired input reads low.
+  // Always false without a pin (input_obst_pin: none)
+  bool read_asleep() const { return this->read_asleep_; }
   // Here, not in the .cpp: only the hub's setup() calls it, and a call costs flash
   void setup() {
     if (this->pin_ == nullptr) {
@@ -56,6 +59,7 @@ class ObstructionInput {
     const bool awake = now - this->last_asleep_ms_ > ASLEEP_SETTLE_MS;
     if (door.obstruction_check(pulses, elapsed_ms, gap_us, awake, [this] { return this->line_high_(); })) {
       this->last_asleep_ms_ = now;
+      this->read_asleep_ = this->pin_ != nullptr;
     }
     this->last_check_ms_.set(now);
   }
@@ -77,6 +81,7 @@ class ObstructionInput {
 #endif
   volatile uint16_t low_pulses_{0};  // since the last check
   ShortTime last_check_ms_;
+  bool read_asleep_{false};
   uint32_t last_asleep_ms_{0};
   InternalGPIOPin *pin_{nullptr};  // null with input_obst_pin: none
 };
